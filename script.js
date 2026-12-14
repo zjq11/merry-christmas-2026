@@ -150,7 +150,7 @@
     }
   }
 
-  const lightColors = ["#ffd88a", "#ff8b73", "#93e3d5", "#f9f0d3"];
+  const lightColors = ["#4ef5d3", "#c8ff47", "#ff4f8b", "#ffb84a", "#dffdf1"];
   const lights = Array.from({ length: 112 }, (_, index) => {
     const progress = index / 111;
     const y = -2.77 + progress * 5.45;
@@ -167,11 +167,11 @@
   });
 
   const baubleColors = [
-    ["#f26d61", "#8e231f"],
-    ["#f4cb72", "#9b611d"],
-    ["#a9ebe0", "#287b72"],
-    ["#f4e9ce", "#9e8a60"],
-    ["#dc5b58", "#6d1b24"],
+    ["#c8ff47", "#315d18"],
+    ["#4ef5d3", "#12675d"],
+    ["#ff4f8b", "#65132e"],
+    ["#ffb84a", "#744011"],
+    ["#e9f5ed", "#526b60"],
   ];
   const baubles = Array.from({ length: 42 }, (_, index) => {
     const progress = 0.06 + Math.pow(random(), 0.74) * 0.91;
@@ -189,10 +189,10 @@
   });
 
   const gifts = [
-    { x: -1.72, z: 0.92, size: 0.64, height: 0.45, color: "#a93f3d", ribbon: "#f0c872", tilt: -0.04 },
-    { x: 1.54, z: 0.65, size: 0.78, height: 0.54, color: "#c99b43", ribbon: "#f6ead0", tilt: 0.05 },
-    { x: 1.88, z: -0.42, size: 0.5, height: 0.36, color: "#39735a", ribbon: "#e8c175", tilt: -0.02 },
-    { x: -1.35, z: -0.86, size: 0.46, height: 0.32, color: "#ece0c4", ribbon: "#b34842", tilt: 0.06 },
+    { x: -1.72, z: 0.92, size: 0.64, height: 0.45, color: "#102a20", ribbon: "#c8ff47", tilt: -0.04 },
+    { x: 1.54, z: 0.65, size: 0.78, height: 0.54, color: "#071c19", ribbon: "#4ef5d3", tilt: 0.05 },
+    { x: 1.88, z: -0.42, size: 0.5, height: 0.36, color: "#25101b", ribbon: "#ff4f8b", tilt: -0.02 },
+    { x: -1.35, z: -0.86, size: 0.46, height: 0.32, color: "#161d14", ribbon: "#ffb84a", tilt: 0.06 },
   ];
 
   const glowCache = new Map();
@@ -282,19 +282,27 @@
   }
 
   function drawStars(time) {
+    let starIndex = 0;
     for (const star of stars) {
       const twinkle = 0.64 + Math.sin(time * star.speed + star.phase) * 0.36;
       const x = star.x * state.width;
       const y = star.y * state.height;
-      ctx.fillStyle = `rgba(243, 234, 215, ${star.alpha * twinkle})`;
+      const tint =
+        star.phase > 5.4
+          ? "255, 79, 139"
+          : starIndex % 6 === 0
+            ? "200, 255, 71"
+            : "111, 235, 205";
+      ctx.fillStyle = `rgba(${tint}, ${star.alpha * twinkle})`;
       ctx.beginPath();
       ctx.arc(x, y, star.radius, 0, TAU);
       ctx.fill();
+      starIndex += 1;
     }
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.fillStyle = "rgba(255, 225, 160, 0.7)";
+    ctx.fillStyle = "rgba(200, 255, 71, 0.66)";
     for (let index = 0; index < 7; index += 1) {
       const star = stars[index * 23];
       const x = star.x * state.width;
@@ -335,13 +343,14 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(time * 0.00012 * flake.spin + flake.phase);
-      ctx.fillStyle = `rgba(233, 243, 238, ${alpha})`;
-      ctx.beginPath();
-      ctx.arc(0, 0, flake.radius, 0, TAU);
-      ctx.fill();
+      ctx.fillStyle =
+        flake.depth > 0.82
+          ? `rgba(200, 255, 71, ${alpha})`
+          : `rgba(117, 238, 211, ${alpha * 0.75})`;
+      ctx.fillRect(-flake.radius, -flake.radius, flake.radius * 2, flake.radius * 2);
 
       if (flake.depth > 0.88) {
-        ctx.strokeStyle = `rgba(233, 243, 238, ${alpha * 0.65})`;
+        ctx.strokeStyle = `rgba(78, 245, 211, ${alpha * 0.55})`;
         ctx.lineWidth = 0.55;
         ctx.beginPath();
         ctx.moveTo(-flake.radius * 1.8, 0);
@@ -361,26 +370,47 @@
     const radiusX = scale * 2.6;
     const radiusY = scale * 0.34;
     const gradient = ctx.createRadialGradient(centerX, groundY, 0, centerX, groundY, radiusX);
-    gradient.addColorStop(0, "rgba(88, 182, 132, 0.2)");
-    gradient.addColorStop(0.38, "rgba(41, 117, 82, 0.08)");
+    gradient.addColorStop(0, "rgba(78, 245, 211, 0.18)");
+    gradient.addColorStop(0.38, "rgba(35, 139, 101, 0.075)");
     gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = gradient;
     ctx.beginPath();
     ctx.ellipse(centerX, groundY, radiusX, radiusY, 0, 0, TAU);
     ctx.fill();
 
-    ctx.strokeStyle = "rgba(230, 180, 93, 0.1)";
+    ctx.strokeStyle = "rgba(78, 245, 211, 0.17)";
     ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.ellipse(centerX, groundY, scale * 2.05, scale * 0.23, 0, 0, TAU);
-    ctx.stroke();
+    for (let ring = 0; ring < 4; ring += 1) {
+      ctx.setLineDash(ring % 2 === 0 ? [] : [2, 7]);
+      ctx.beginPath();
+      ctx.ellipse(
+        centerX,
+        groundY + ring * scale * 0.035,
+        scale * (1.78 + ring * 0.24),
+        scale * (0.17 + ring * 0.025),
+        0,
+        0,
+        TAU,
+      );
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    for (let spoke = 0; spoke < 12; spoke += 1) {
+      const angle = (spoke / 12) * TAU + time * 0.00002;
+      ctx.strokeStyle = "rgba(78, 245, 211, 0.07)";
+      ctx.beginPath();
+      ctx.moveTo(centerX + Math.cos(angle) * scale * 0.55, groundY + Math.sin(angle) * scale * 0.06);
+      ctx.lineTo(centerX + Math.cos(angle) * scale * 2.5, groundY + Math.sin(angle) * scale * 0.28);
+      ctx.stroke();
+    }
 
     for (let index = 0; index < 17; index += 1) {
       const angle = (index / 17) * TAU + time * 0.00002;
       const x = centerX + Math.cos(angle) * scale * 1.84;
       const y = groundY + Math.sin(angle) * scale * 0.18;
       const pulse = 0.28 + Math.sin(time * 0.0018 + index) * 0.18;
-      ctx.fillStyle = `rgba(255, 222, 157, ${pulse})`;
+      ctx.fillStyle = index % 3 === 0 ? `rgba(200, 255, 71, ${pulse})` : `rgba(78, 245, 211, ${pulse})`;
       ctx.beginPath();
       ctx.arc(x, y, 1.3, 0, TAU);
       ctx.fill();
@@ -388,7 +418,98 @@
     ctx.restore();
   }
 
-  function drawTreeBody(scale, centerX, centerY) {
+  function drawOrbitalRings(scale, centerX, centerY, time) {
+    const orbitY = centerY + scale * 1.38;
+    const rings = [
+      { x: 2.78, y: 0.35, offset: 0, color: "78, 245, 211", speed: 0.00024 },
+      { x: 2.42, y: 0.26, offset: 1.45, color: "200, 255, 71", speed: -0.00031 },
+      { x: 3.14, y: 0.43, offset: 2.8, color: "255, 79, 139", speed: 0.00018 },
+    ];
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const ring of rings) {
+      const radiusX = scale * ring.x;
+      const radiusY = scale * ring.y;
+      const ringCenterY = orbitY + ring.offset * scale * 0.08;
+
+      ctx.strokeStyle = `rgba(${ring.color}, 0.12)`;
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([2, 8]);
+      ctx.beginPath();
+      ctx.ellipse(centerX, ringCenterY, radiusX, radiusY, 0, 0, TAU);
+      ctx.stroke();
+
+      const head = time * ring.speed;
+      ctx.setLineDash([]);
+      ctx.strokeStyle = `rgba(${ring.color}, 0.6)`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(centerX, ringCenterY, radiusX, radiusY, 0, head, head + Math.PI * 0.62);
+      ctx.stroke();
+
+      const satelliteX = centerX + Math.cos(head + Math.PI * 0.62) * radiusX;
+      const satelliteY = ringCenterY + Math.sin(head + Math.PI * 0.62) * radiusY;
+      ctx.fillStyle = `rgba(${ring.color}, 0.9)`;
+      ctx.shadowColor = `rgba(${ring.color}, 0.85)`;
+      ctx.shadowBlur = 10;
+      ctx.fillRect(satelliteX - 1.7, satelliteY - 1.7, 3.4, 3.4);
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
+  function drawHologramFrame(scale, centerX, centerY, time) {
+    const left = centerX - scale * 2.55;
+    const right = centerX + scale * 2.55;
+    const top = centerY - scale * 3.18;
+    const bottom = centerY + scale * 3.0;
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(78, 245, 211, 0.18)";
+    ctx.fillStyle = "rgba(78, 245, 211, 0.48)";
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([1, 6]);
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(left, bottom);
+    ctx.moveTo(right, top);
+    ctx.lineTo(right, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let index = 0; index < 13; index += 1) {
+      const y = top + ((bottom - top) / 12) * index;
+      const tick = index % 3 === 0 ? scale * 0.12 : scale * 0.06;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + tick, y);
+      ctx.moveTo(right, y);
+      ctx.lineTo(right - tick, y);
+      ctx.stroke();
+    }
+
+    ctx.font = '7px "Cascadia Mono", Consolas, monospace';
+    ctx.fillText("CORE // NOEL-25", left, top - scale * 0.14);
+    const scanValue = String(80 + Math.round(Math.sin(time * 0.0012) * 9)).padStart(2, "0");
+    ctx.fillText(`SYNC ${scanValue}%`, right - scale * 0.78, top - scale * 0.14);
+    ctx.fillText("HOLOGRAM / ACTIVE", left, bottom + scale * 0.18);
+
+    const reticleX = centerX + scale * 2.78;
+    const reticleY = centerY - scale * 1.38;
+    ctx.strokeStyle = "rgba(200, 255, 71, 0.28)";
+    ctx.beginPath();
+    ctx.arc(reticleX, reticleY, scale * 0.14, 0, TAU);
+    ctx.moveTo(reticleX - scale * 0.2, reticleY);
+    ctx.lineTo(reticleX + scale * 0.2, reticleY);
+    ctx.moveTo(reticleX, reticleY - scale * 0.2);
+    ctx.lineTo(reticleX, reticleY + scale * 0.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTreeBody(scale, centerX, centerY, time) {
     const top = centerY - 3.02 * scale;
     const base = centerY + 2.82 * scale;
     const treeHeight = base - top;
@@ -396,36 +517,37 @@
     const rows = 10;
 
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(centerX, top);
+    const silhouette = new Path2D();
+    silhouette.moveTo(centerX, top);
 
     for (let row = 1; row <= rows; row += 1) {
       const progress = row / rows;
       const y = top + treeHeight * progress;
       const width = maxWidth * Math.pow(progress, 0.94) * (0.94 + Math.sin(row * 2.1) * 0.025);
-      ctx.lineTo(centerX + width, y - treeHeight * 0.03);
-      ctx.lineTo(centerX + width * 0.72, y + treeHeight * 0.045);
+      silhouette.lineTo(centerX + width, y - treeHeight * 0.03);
+      silhouette.lineTo(centerX + width * 0.72, y + treeHeight * 0.045);
     }
 
-    ctx.lineTo(centerX, base);
+    silhouette.lineTo(centerX, base);
 
     for (let row = rows; row >= 1; row -= 1) {
       const progress = row / rows;
       const y = top + treeHeight * progress;
       const width = maxWidth * Math.pow(progress, 0.94) * (0.94 + Math.sin(row * 2.1) * 0.025);
-      ctx.lineTo(centerX - width * 0.72, y + treeHeight * 0.045);
-      ctx.lineTo(centerX - width, y - treeHeight * 0.03);
+      silhouette.lineTo(centerX - width * 0.72, y + treeHeight * 0.045);
+      silhouette.lineTo(centerX - width, y - treeHeight * 0.03);
     }
 
-    ctx.closePath();
+    silhouette.closePath();
     const bodyGradient = ctx.createLinearGradient(centerX, top, centerX, base);
-    bodyGradient.addColorStop(0, "rgba(21, 75, 52, 0.16)");
-    bodyGradient.addColorStop(0.48, "rgba(12, 58, 40, 0.38)");
-    bodyGradient.addColorStop(1, "rgba(5, 34, 23, 0.58)");
+    bodyGradient.addColorStop(0, "rgba(29, 118, 83, 0.08)");
+    bodyGradient.addColorStop(0.52, "rgba(8, 59, 41, 0.27)");
+    bodyGradient.addColorStop(1, "rgba(2, 24, 15, 0.47)");
     ctx.fillStyle = bodyGradient;
-    ctx.fill();
+    ctx.fill(silhouette);
 
-    ctx.clip();
+    ctx.save();
+    ctx.clip(silhouette);
     const interiorGlow = ctx.createRadialGradient(
       centerX - scale * 0.2,
       centerY,
@@ -434,11 +556,52 @@
       centerY,
       maxWidth,
     );
-    interiorGlow.addColorStop(0, "rgba(39, 111, 77, 0.18)");
-    interiorGlow.addColorStop(0.58, "rgba(18, 67, 47, 0.08)");
+    interiorGlow.addColorStop(0, "rgba(78, 245, 211, 0.16)");
+    interiorGlow.addColorStop(0.58, "rgba(34, 148, 105, 0.065)");
     interiorGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = interiorGlow;
     ctx.fillRect(centerX - maxWidth, top, maxWidth * 2, treeHeight);
+
+    ctx.globalCompositeOperation = "lighter";
+    for (let y = top; y <= base; y += Math.max(8, scale * 0.11)) {
+      ctx.strokeStyle = "rgba(78, 245, 211, 0.045)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(centerX - maxWidth, y);
+      ctx.lineTo(centerX + maxWidth, y);
+      ctx.stroke();
+    }
+
+    for (let x = -2; x <= 2; x += 1) {
+      ctx.strokeStyle = "rgba(200, 255, 71, 0.025)";
+      ctx.beginPath();
+      ctx.moveTo(centerX + x * scale * 0.55, top);
+      ctx.lineTo(centerX + x * scale * 0.55, base);
+      ctx.stroke();
+    }
+
+    const scanProgress = (time * 0.000075) % 1;
+    const scanY = top + treeHeight * scanProgress;
+    const scanGradient = ctx.createLinearGradient(0, scanY - scale * 0.18, 0, scanY + scale * 0.18);
+    scanGradient.addColorStop(0, "rgba(78, 245, 211, 0)");
+    scanGradient.addColorStop(0.5, "rgba(78, 245, 211, 0.09)");
+    scanGradient.addColorStop(1, "rgba(200, 255, 71, 0)");
+    ctx.fillStyle = scanGradient;
+    ctx.fillRect(centerX - maxWidth, scanY - scale * 0.18, maxWidth * 2, scale * 0.36);
+    ctx.fillStyle = "rgba(200, 255, 71, 0.58)";
+    ctx.fillRect(centerX - maxWidth, scanY, maxWidth * 2, 0.7);
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(78, 245, 211, 0.28)";
+    ctx.lineWidth = 0.9;
+    ctx.setLineDash([3, 7]);
+    ctx.stroke(silhouette);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(200, 255, 71, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(centerX, top);
+    ctx.lineTo(centerX, base);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -453,10 +616,10 @@
 
     for (const item of sortedBranches) {
       const { branch, start, end } = item;
-      const alpha = clamp(0.46 - item.depth * 0.09, 0.14, 0.6);
-      const red = Math.round(22 + branch.shade * 19);
-      const green = Math.round(77 + branch.shade * 31);
-      const blue = Math.round(57 + branch.shade * 18);
+      const alpha = clamp(0.4 - item.depth * 0.08, 0.12, 0.54);
+      const red = Math.round(26 + branch.shade * 31);
+      const green = Math.round(128 + branch.shade * 84);
+      const blue = Math.round(94 + branch.shade * 61);
       ctx.strokeStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
       ctx.lineWidth = clamp(0.66 * start.perspective, 0.42, 0.9);
       ctx.beginPath();
@@ -471,15 +634,15 @@
 
     for (const item of sortedNeedles) {
       const { needle, point } = item;
-      const depthAlpha = clamp(0.66 - point.depth * 0.14, 0.22, 0.9);
-      const brightness = Math.round(50 + needle.shade * 72);
-      const green = Math.round(82 + needle.shade * 73);
-      const blue = Math.round(60 + needle.shade * 34);
+      const depthAlpha = clamp(0.72 - point.depth * 0.13, 0.24, 0.94);
+      const red = Math.round(28 + needle.shade * 57);
+      const green = Math.round(149 + needle.shade * 91);
+      const blue = Math.round(111 + needle.shade * 80);
       const twinkle = 0.82 + Math.sin(time * 0.0011 + needle.phase) * 0.18;
       const length = (1.15 + needle.size * 1.85) * point.perspective * Math.sqrt(scale / 100);
       const direction = needle.angle + state.rotation;
 
-      ctx.strokeStyle = `rgba(${brightness}, ${green}, ${blue}, ${depthAlpha * twinkle})`;
+      ctx.strokeStyle = `rgba(${red}, ${green}, ${blue}, ${depthAlpha * twinkle})`;
       ctx.lineWidth = clamp(0.68 * point.perspective, 0.46, 1.08);
       ctx.beginPath();
       ctx.moveTo(point.x, point.y);
@@ -489,9 +652,9 @@
       );
       ctx.stroke();
 
-      if (point.depth < -0.35 && needle.shade > 0.74) {
-        ctx.fillStyle = `rgba(159, 213, 174, ${depthAlpha * 0.38})`;
-        ctx.fillRect(point.x, point.y, 0.85, 0.85);
+      if (point.depth < -0.28 && needle.shade > 0.72) {
+        ctx.fillStyle = needle.shade > 0.9 ? "rgba(200, 255, 71, 0.66)" : "rgba(78, 245, 211, 0.46)";
+        ctx.fillRect(point.x - 0.55, point.y - 0.55, 1.4, 1.4);
       }
     }
   }
@@ -505,15 +668,21 @@
       const point = project(light, scale, centerX, centerY);
       const pulse = 0.56 + Math.sin(time * 0.0021 + light.phase) * 0.24;
       const frontBoost = clamp(0.7 - point.depth * 0.16, 0.5, 1.12);
-      const glowSize = scale * 0.19 * light.size * point.perspective * (0.86 + pulse * 0.22);
+      const glowSize = scale * 0.13 * light.size * point.perspective * (0.86 + pulse * 0.2);
       const sprite = glowCache.get(light.color);
-      ctx.globalAlpha = clamp(pulse * frontBoost, 0.16, 0.82);
+      ctx.globalAlpha = clamp(pulse * frontBoost, 0.14, 0.7);
       ctx.drawImage(sprite, point.x - glowSize, point.y - glowSize, glowSize * 2, glowSize * 2);
-      ctx.globalAlpha = clamp(0.5 + pulse * 0.45, 0.3, 0.96);
-      ctx.fillStyle = "#fff9e8";
+      ctx.globalAlpha = clamp(0.48 + pulse * 0.42, 0.3, 0.95);
+      ctx.fillStyle = light.color;
       ctx.beginPath();
-      ctx.arc(point.x, point.y, Math.max(0.65, scale * 0.012 * point.perspective), 0, TAU);
+      ctx.arc(point.x, point.y, Math.max(0.8, scale * 0.014 * point.perspective), 0, TAU);
       ctx.fill();
+      ctx.globalAlpha = clamp(0.2 + pulse * 0.22, 0.15, 0.5);
+      ctx.strokeStyle = light.color;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, Math.max(2.2, scale * 0.028 * point.perspective), 0, TAU);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -529,6 +698,16 @@
       const size = bauble.size * scale * point.perspective * (1 + Math.sin(time * 0.001 + bauble.phase) * 0.015);
       ctx.globalAlpha = clamp(0.84 - point.depth * 0.1, 0.54, 1);
       ctx.drawImage(sprite, point.x - size, point.y - size, size * 2, size * 2);
+      ctx.globalAlpha *= 0.55;
+      ctx.strokeStyle = bauble.colors[0];
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(point.x, point.y - size * 1.25);
+      ctx.lineTo(point.x + size * 1.08, point.y);
+      ctx.lineTo(point.x, point.y + size * 1.25);
+      ctx.lineTo(point.x - size * 1.08, point.y);
+      ctx.closePath();
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
@@ -536,23 +715,24 @@
   function drawStar(scale, centerX, centerY, time) {
     const starPoint = project({ x: 0, y: 3.02, z: 0 }, scale, centerX, centerY);
     const pulse = 0.83 + Math.sin(time * 0.0022) * 0.12;
-    const size = scale * 0.155 * pulse;
-    const glow = glowCache.get("#ffe3a1");
+    const size = scale * 0.17 * pulse;
+    const glow = glowCache.get("#c8ff47");
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = 0.58;
     ctx.drawImage(glow, starPoint.x - size * 2.7, starPoint.y - size * 2.7, size * 5.4, size * 5.4);
 
     ctx.translate(starPoint.x, starPoint.y);
     ctx.rotate(Math.sin(time * 0.00035) * 0.04);
-    ctx.fillStyle = "#ffd986";
-    ctx.shadowColor = "rgba(255, 210, 116, 0.9)";
+    ctx.fillStyle = "rgba(200, 255, 71, 0.12)";
+    ctx.strokeStyle = "#c8ff47";
+    ctx.shadowColor = "rgba(200, 255, 71, 0.9)";
     ctx.shadowBlur = 18;
     ctx.beginPath();
-    for (let pointIndex = 0; pointIndex < 10; pointIndex += 1) {
-      const radius = pointIndex % 2 === 0 ? size : size * 0.38;
-      const angle = -Math.PI / 2 + (pointIndex * Math.PI) / 5;
+    for (let pointIndex = 0; pointIndex < 16; pointIndex += 1) {
+      const radius = pointIndex % 2 === 0 ? size : size * 0.23;
+      const angle = -Math.PI / 2 + (pointIndex * Math.PI) / 8;
       const x = Math.cos(angle) * radius;
       const y = Math.sin(angle) * radius;
       if (pointIndex === 0) ctx.moveTo(x, y);
@@ -560,10 +740,26 @@
     }
     ctx.closePath();
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "rgba(255, 250, 224, 0.92)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.18, 0, TAU);
+    ctx.arc(0, 0, size * 1.45, 0, TAU);
+    ctx.lineWidth = 0.7;
+    ctx.setLineDash([2, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(-size * 2.25, 0);
+    ctx.lineTo(size * 2.25, 0);
+    ctx.moveTo(0, -size * 2.25);
+    ctx.lineTo(0, size * 2.25);
+    ctx.lineWidth = 0.55;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#efffd1";
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.13, 0, TAU);
     ctx.fill();
     ctx.restore();
   }
@@ -584,10 +780,12 @@
       ctx.translate(point.x, point.y);
       ctx.rotate(gift.tilt);
 
+      ctx.globalAlpha = 0.62;
       ctx.fillStyle = gift.color;
       ctx.fillRect(-width / 2, -height / 2, width, height);
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = "rgba(78, 245, 211, 0.3)";
       ctx.beginPath();
       ctx.moveTo(-width / 2, -height / 2);
       ctx.lineTo(width * 0.04, -height / 2 - height * 0.13);
@@ -597,17 +795,24 @@
       ctx.closePath();
       ctx.fill();
 
+      ctx.globalAlpha = 0.95;
+      ctx.strokeStyle = gift.ribbon;
+      ctx.lineWidth = 0.9;
+      ctx.shadowColor = gift.ribbon;
+      ctx.shadowBlur = 8;
+      ctx.strokeRect(-width / 2, -height / 2, width, height);
       ctx.fillStyle = gift.ribbon;
       ctx.fillRect(-width * 0.045, -height / 2, width * 0.09, height);
-      ctx.globalAlpha = 0.8;
+      ctx.globalAlpha = 0.64;
       ctx.fillRect(-width / 2, -height * 0.08, width, height * 0.1);
-      ctx.globalAlpha = 1;
 
+      ctx.globalAlpha = 0.85;
       ctx.fillStyle = gift.ribbon;
       ctx.beginPath();
       ctx.ellipse(-width * 0.1, -height * 0.55, width * 0.12, height * 0.08, -0.5, 0, TAU);
       ctx.ellipse(width * 0.1, -height * 0.55, width * 0.12, height * 0.08, 0.5, 0, TAU);
       ctx.fill();
+      ctx.shadowBlur = 0;
       ctx.restore();
     }
   }
@@ -643,7 +848,7 @@
       }
       particle.y -= delta * 0.008;
       ctx.globalAlpha = clamp(particle.life / 550, 0, 1) * 0.55;
-      ctx.fillStyle = "#ffe1a0";
+      ctx.fillStyle = "#c8ff47";
       ctx.beginPath();
       ctx.arc(particle.x, particle.y, particle.size, 0, TAU);
       ctx.fill();
@@ -683,11 +888,13 @@
     const centerY = topReserve + scale * 3.02;
 
     drawGround(state.time, scale, centerX, centerY);
+    drawOrbitalRings(scale, centerX, centerY, state.time);
     drawGifts(scale, centerX, centerY);
-    drawTreeBody(scale, centerX, centerY);
+    drawTreeBody(scale, centerX, centerY, state.time);
     drawNeedles(scale, centerX, centerY, state.time);
     drawLights(scale, centerX, centerY, state.time);
     drawBaubles(scale, centerX, centerY, state.time);
+    drawHologramFrame(scale, centerX, centerY, state.time);
     drawStar(scale, centerX, centerY, state.time);
     drawBursts(delta);
     drawSnow(true, state.time);
@@ -702,7 +909,7 @@
   }
 
   function createBurst(x, y, amount = 28) {
-    const colors = ["#ffe1a0", "#f3ead7", "#ff8b73", "#93e3d5"];
+    const colors = ["#c8ff47", "#4ef5d3", "#ff4f8b", "#ffb84a", "#efffd1"];
     for (let index = 0; index < amount; index += 1) {
       const angle = random() * TAU;
       const speed = 0.35 + random() * 1.65;

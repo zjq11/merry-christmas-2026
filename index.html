@@ -7,14 +7,19 @@
       name="description"
       content="一棵可以旋转、点亮的交互式圣诞树，写下属于你的圣诞祝福。"
     />
-    <meta name="theme-color" content="#04110c" />
-    <title>Merry Christmas · 2026</title>
+    <meta name="theme-color" content="#030806" />
+    <title>Christmas Protocol · 2026</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <canvas id="scene" aria-label="可拖动旋转的三维圣诞树"></canvas>
 
     <div class="page-grain" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="hud-frame" aria-hidden="true">
+      <span class="hud-label hud-label-top">NEURAL NOEL // BUILD 25.12</span>
+      <span class="hud-label hud-label-bottom">SIGNAL ACQUIRED</span>
+    </div>
 
     <header class="topbar">
       <a class="brand" href="#" aria-label="Merry Christmas 首页">
@@ -31,30 +36,40 @@
         </span>
         <span class="brand-copy">
           <strong>NOËL</strong>
-          <small>HOLIDAY EDITION</small>
+          <small>HOLOGRAPHIC PROTOCOL</small>
         </span>
       </a>
 
       <div class="date-lockup" aria-label="2026 年 12 月 25 日">
-        <span>DEC</span>
+        <span>SYS</span>
         <strong>25</strong>
         <span>2026</span>
+        <i aria-hidden="true"></i>
       </div>
     </header>
 
     <main class="hero">
       <div class="headline">
-        <p class="eyebrow"><span></span>A LITTLE WINTER WISH<span></span></p>
-        <h1><span>Merry</span><strong>Christmas</strong></h1>
-        <p class="headline-note">愿漫长的冬夜，都有温暖与好消息如约而至。</p>
+        <p class="eyebrow"><span></span>CHRISTMAS PROTOCOL // ACTIVE<span></span></p>
+        <h1 aria-label="圣诞快乐，Merry Christmas">
+          <span aria-hidden="true">Merry</span><strong data-text="CHRISTMAS" aria-hidden="true">CHRISTMAS</strong>
+        </h1>
+        <p class="headline-note">愿星光穿过漫长冬夜，也穿过人海，准确抵达你。</p>
       </div>
     </main>
+
+    <aside class="telemetry" aria-hidden="true">
+      <div><span>CORE</span><b><i style="--level: 92%"></i></b><em>92</em></div>
+      <div><span>SYNC</span><b><i style="--level: 78%"></i></b><em>78</em></div>
+      <div><span>WISH</span><b><i style="--level: 64%"></i></b><em>64</em></div>
+    </aside>
 
     <nav class="scene-controls" aria-label="场景控制">
       <button
         class="scene-control is-active"
         type="button"
         data-action="lights"
+        data-code="01"
         data-tooltip="切换灯光"
         aria-label="切换灯光"
         aria-pressed="true"
@@ -73,6 +88,7 @@
         class="scene-control is-active"
         type="button"
         data-action="snow"
+        data-code="02"
         data-tooltip="切换飘雪"
         aria-label="切换飘雪"
         aria-pressed="true"
@@ -90,6 +106,7 @@
         class="scene-control"
         type="button"
         data-action="music"
+        data-code="03"
         data-tooltip="播放音乐"
         aria-label="播放音乐"
         aria-pressed="false"
@@ -104,6 +121,7 @@
         class="scene-control"
         type="button"
         data-action="reset"
+        data-code="04"
         data-tooltip="重置视角"
         aria-label="重置视角"
       >
@@ -121,8 +139,8 @@
 
     <aside class="wish-card" aria-live="polite">
       <div class="wish-topline">
-        <span>CHRISTMAS NOTE</span>
-        <span class="wish-seal" aria-hidden="true">✦</span>
+        <span>TRANSMISSION // 25.12</span>
+        <span class="wish-seal" aria-hidden="true">+</span>
       </div>
       <p class="wish-to">TO <span id="recipientValue">YOU</span></p>
       <blockquote id="wishValue">愿这个冬天，所有期待都有回音，所有归途都有灯火。</blockquote>
@@ -155,9 +173,9 @@
             <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
           </svg>
         </button>
-        <p class="dialog-kicker">CHRISTMAS NOTE</p>
-        <h2>写下你的祝福</h2>
-        <p class="dialog-intro">把它挂在这棵只属于你的圣诞树上。</p>
+        <p class="dialog-kicker">MESSAGE COMPOSER</p>
+        <h2>配置祝福信号</h2>
+        <p class="dialog-intro">写入一条将被圣诞协议广播的信息。</p>
 
         <form id="wishForm">
           <label>
@@ -173,7 +191,7 @@
             <input id="senderInput" name="sender" maxlength="18" value="圣诞老人" autocomplete="off" />
           </label>
           <div class="dialog-actions">
-            <button class="button-secondary" id="restoreWish" type="button">恢复默认</button>
+            <button class="button-secondary" id="restoreWish" type="button">重置信号</button>
             <button class="button-primary" type="submit">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
@@ -183,7 +201,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              挂上圣诞树
+              广播祝福
             </button>
           </div>
         </form>
